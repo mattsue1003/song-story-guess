@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>老歌故事猜猜看｜聽故事、看圖片，猜是哪一首歌</title>
+<meta name="description" content="20 首有故事的老歌：兩則故事提示、一組圖片提示、三選一，公布答案直接播副歌，大家一起唱。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f5eddc;--card:#fffaf0;--ink:#1f2d4d;--ink2:#4a5675;--red:#c13f2e;--gold:#d7a23c;--line:#d9cbb0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#e9dfc8;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:0 0;background:var(--paper);overflow:hidden;
+ background-image:radial-gradient(rgba(31,45,77,.06) 1.2px,transparent 1.3px);background-size:22px 22px}
+#stage:before{content:"";position:absolute;inset:14px;border:3px solid var(--ink);border-radius:10px;pointer-events:none;opacity:.85}
+#stage:after{content:"";position:absolute;inset:22px;border:1.5px dashed var(--red);border-radius:6px;pointer-events:none;opacity:.55}
+.serif{font-family:"Noto Serif TC","Songti TC",serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.view{position:absolute;inset:0;display:none}.view.on{display:block}
+.btn{height:76px;padding:0 34px;border-radius:40px;font-size:32px;font-weight:900;background:var(--card);border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn.pri{background:var(--red);color:#fff;border-color:#7e2318;box-shadow:0 5px 0 #7e2318}
+.btn.gold{background:var(--gold)}
+.btn.sm{height:60px;font-size:26px;padding:0 24px}
+/* ---------- 首頁 ---------- */
+#home .ttl{position:absolute;left:70px;top:54px;width:640px}
+#home .kick{display:inline-block;background:var(--ink);color:var(--paper);font-size:26px;font-weight:700;padding:8px 20px;border-radius:30px;letter-spacing:4px}
+#home h1{font-size:108px;line-height:1.12;font-weight:900;margin-top:18px;letter-spacing:4px}
+#home h1 em{font-style:normal;color:var(--red)}
+#home .sub{font-size:34px;font-weight:700;color:var(--ink2);margin-top:16px;line-height:1.45}
+.how{position:absolute;left:70px;top:508px;width:660px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.how div{display:flex;align-items:center;gap:18px;background:var(--card);border:2.5px solid var(--ink);border-radius:16px;padding:14px 16px;font-size:27px;font-weight:700;line-height:1.25}
+.how b{flex:0 0 52px;height:52px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:30px}
+.hbtn{position:absolute;left:70px;top:750px;display:flex;gap:18px}
+#grid{position:absolute;left:770px;top:60px;width:770px;display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.tile{height:150px;border-radius:14px;background:var(--card);border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);position:relative;font-size:64px;font-weight:900;font-family:"Noto Serif TC",serif}
+.tile small{position:absolute;left:0;right:0;bottom:10px;font-size:20px;font-family:"Noto Sans TC",sans-serif;font-weight:700;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+.tile.done{background:#efe3c6}.tile.done:after{content:"✓";position:absolute;right:8px;top:2px;font-size:34px;color:var(--red)}
+.tile:before{content:"";position:absolute;left:10px;top:10px;width:16px;height:16px;border-radius:50%;border:3px solid var(--red)}
+#home .foot{position:absolute;left:770px;top:742px;width:770px;font-size:22px;color:var(--ink2);line-height:1.5;font-weight:500}
+#home .foot a{color:var(--red);font-weight:700;cursor:pointer;text-decoration:underline}
+/* ---------- 題目 ---------- */
+#bar{position:absolute;left:40px;right:40px;top:34px;height:70px;display:flex;align-items:center;gap:20px}
+#no{font-size:44px;font-weight:900}#no span{color:var(--red)}
+#chips{margin-left:auto;display:flex;gap:10px}
+.chip{height:50px;padding:0 20px;border-radius:26px;border:2.5px solid var(--ink);font-size:24px;font-weight:700;display:flex;align-items:center;background:var(--card);opacity:.4}
+.chip.on{opacity:1}.chip.now{background:var(--ink);color:var(--paper);opacity:1}
+.hint{position:absolute;left:44px;width:850px;height:296px;background:var(--card);border:3px solid var(--ink);border-radius:16px;box-shadow:6px 7px 0 rgba(31,45,77,.9);padding:26px 34px 22px 34px;display:flex;flex-direction:column;cursor:zoom-in;overflow:hidden}
+#h1{top:118px}#h2{top:434px}
+.hint .lb{flex:0 0 auto;font-size:26px;font-weight:900;color:var(--red);letter-spacing:3px;display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.hint .lb:after{content:"";flex:1;border-top:2px dashed var(--line)}
+.hint .tx{flex:1;min-height:0;font-size:52px;line-height:1.36;font-weight:700;display:flex;align-items:center}
+.hint.wait{cursor:default;background:repeating-linear-gradient(-45deg,#efe5cf,#efe5cf 16px,#f7efdd 16px,#f7efdd 32px)}
+.hint.wait .tx{justify-content:center;font-size:90px;color:rgba(31,45,77,.28);font-family:"Noto Serif TC",serif}
+#pics{position:absolute;left:926px;top:118px;width:630px;height:612px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:14px}
+.pic{position:relative;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:10px;box-shadow:5px 6px 0 rgba(31,45,77,.9);cursor:zoom-in;overflow:hidden}
+.pic:first-child{grid-column:1/3}
+.pic img{width:100%;height:100%;object-fit:cover;border-radius:5px;display:block}
+.pic i{position:absolute;left:16px;top:16px;width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;font-style:normal;font-weight:900;font-size:26px;display:grid;place-items:center;border:2px solid #fff}
+#pics.wait{display:block;border:3px solid var(--ink);border-radius:16px;background:repeating-linear-gradient(-45deg,#efe5cf,#efe5cf 16px,#f7efdd 16px,#f7efdd 32px);box-shadow:6px 7px 0 rgba(31,45,77,.9)}
+#pics.wait:after{content:"圖片提示";position:absolute;inset:0;display:grid;place-items:center;font-size:76px;font-weight:900;color:rgba(31,45,77,.28);font-family:"Noto Serif TC",serif;letter-spacing:8px}
+#foot{position:absolute;left:44px;right:44px;top:762px;height:100px;display:flex;align-items:center;gap:16px}
+#opts{flex:1;display:flex;gap:14px;min-width:0}
+.opt{flex:1;min-width:0;height:92px;border-radius:16px;background:var(--card);border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);font-size:36px;font-weight:900;display:flex;align-items:center;gap:12px;padding:0 16px;white-space:nowrap;overflow:hidden}
+.opt b{flex:0 0 52px;height:52px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-size:30px}
+.opt span{overflow:hidden;text-overflow:ellipsis}
+.opt.sel{background:var(--gold)}
+.opt.ok{background:#2f5d8a;color:#fff;border-color:#16324f}.opt.ok b{background:#fff;color:#16324f}
+.opt.no{opacity:.4}
+#tip{flex:1;font-size:30px;font-weight:700;color:var(--ink2);text-align:center}
+/* ---------- 答案 ---------- */
+#ans{position:absolute;left:0;right:0;top:108px;bottom:0;display:none;background:var(--paper);background-image:radial-gradient(rgba(31,45,77,.06) 1.2px,transparent 1.3px);background-size:22px 22px}
+#play.rev #ans{display:block}#play.rev .hint,#play.rev #pics,#play.rev #foot{display:none}
+#tv{position:absolute;left:44px;top:10px;width:1080px;height:608px;background:#111;border:4px solid var(--ink);border-radius:14px;overflow:hidden;box-shadow:7px 8px 0 rgba(31,45,77,.9)}
+#vid,#vid iframe{width:100%;height:100%;display:block}
+#msg{position:absolute;left:0;right:0;bottom:0;background:rgba(193,63,46,.95);color:#fff;font-size:26px;font-weight:700;padding:10px;text-align:center;display:none}
+#side{position:absolute;left:1156px;top:10px;width:400px;height:608px;display:flex;flex-direction:column;gap:14px}
+#seal{align-self:flex-start;background:var(--red);color:#fff;font-size:28px;font-weight:900;letter-spacing:6px;padding:8px 22px;border-radius:8px;transform:rotate(-3deg)}
+#song{height:230px;flex:0 0 230px;display:flex;align-items:center;font-size:110px;font-weight:900;line-height:1.1;font-family:"Noto Serif TC",serif;overflow:hidden}
+#ver{font-size:30px;font-weight:700;color:var(--ink2)}
+#res{font-size:30px;font-weight:900;color:#2f5d8a;min-height:40px}
+#talk{flex:1;min-height:0;background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:16px 22px;display:flex;flex-direction:column;cursor:zoom-in}
+#talk small{font-size:24px;font-weight:900;color:var(--red);letter-spacing:3px}
+#talk div{flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;font-size:40px;font-weight:700;line-height:1.35}
+#abtn{position:absolute;left:44px;right:44px;top:650px;display:flex;gap:16px;align-items:center}
+#abtn .sp{flex:1}#stv{font-size:22px;font-weight:700;color:var(--ink2);min-width:92px;text-align:center}#abtn .btn{padding:0 22px}
+#stage.big #tv{left:0;top:-108px;width:1600px;height:900px;border:0;border-radius:0;z-index:50}
+#small{position:absolute;right:30px;top:24px;z-index:60;display:none}#stage.big #small{display:block}
+/* ---------- 放大 ---------- */
+#zoom{position:absolute;inset:0;background:rgba(20,26,44,.86);display:none;z-index:80;cursor:zoom-out;place-items:center}
+#zoom.on{display:grid}
+#zoom img{height:800px;max-width:1500px;object-fit:contain;background:#fff;border:8px solid #fff;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#zt{width:1400px;height:640px;background:var(--card);border:5px solid var(--ink);border-radius:24px;padding:50px 70px;display:flex;align-items:center;font-size:96px;line-height:1.35;font-weight:700;overflow:hidden}
+#zoom .x{position:absolute;right:40px;top:30px;color:#fff;font-size:30px;font-weight:700}
+#zn{position:absolute;left:0;right:0;bottom:18px;text-align:center;color:#fff;font-size:28px;font-weight:700}
+/* ---------- 出處 ---------- */
+#cred{padding:60px 70px;overflow:auto}
+#cred h2{font-size:54px;font-weight:900;margin-bottom:10px}
+#cred p{font-size:24px;line-height:1.6;color:var(--ink2);margin-bottom:14px}
+#cl{columns:3;column-gap:30px;font-size:17px;line-height:1.5}
+#cl div{break-inside:avoid;margin-bottom:6px}#cl a{color:var(--ink)}
+#cred .btn{position:absolute;right:60px;top:50px}
+</style></head><body>
+<div id="stage">
+ <section id="home" class="view on">
+  <div class="ttl"><span class="kick">聽故事・看圖片・猜老歌</span>
+   <h1 class="serif">老歌故事<br><em>猜猜看</em></h1>
+   <div class="sub">每一首歌，背後都有一段故事。<br>20 首老歌，猜到了就一起唱副歌。</div></div>
+  <div class="how"><div><b>1</b>先聽兩則故事</div><div><b>2</b>再看三張圖片</div><div><b>3</b>三選一比手指</div><div><b>4</b>公布答案唱副歌</div></div>
+  <div class="hbtn"><button class="btn pri" id="bGo">▶ 開始猜歌</button><button class="btn sm" id="bReset" style="align-self:center">重新計算</button></div>
+  <div id="grid"></div>
+  <div class="foot">點任何一格可以直接跳到那一首。操作：空白鍵或 → 下一步、← 上一步、1 2 3 選答案、點文字或圖片可放大；答案頁可用「早 2 秒／晚 2 秒」微調副歌起播點，會記在這台電腦。<br>影片為 YouTube 嵌入播放，圖片取自維基共享資源。<a id="bCred">圖片出處</a></div>
+ </section>
+ <section id="play" class="view">
+  <div id="bar"><button class="btn sm" id="bHome">◀ 目錄</button><div id="no"></div>
+   <div id="chips"><div class="chip">故事一</div><div class="chip">故事二</div><div class="chip">圖片</div><div class="chip">三選一</div><div class="chip">答案</div></div></div>
+  <div class="hint" id="h1"><div class="lb">故事提示 1</div><div class="tx"></div></div>
+  <div class="hint" id="h2"><div class="lb">故事提示 2</div><div class="tx"></div></div>
+  <div id="pics"></div>
+  <div id="foot"><button class="btn sm" id="bPrev">◀ 上一步</button><div id="tip"></div><div id="opts"></div><button class="btn pri" id="bNext"></button></div>
+  <div id="ans">
+   <div id="tv"><div id="vid"></div><div id="msg"></div></div>
+   <div id="side"><div id="seal">答案揭曉</div><div id="song"></div><div id="ver"></div><div id="res"></div>
+    <div id="talk"><small>聊一聊</small><div></div></div></div>
+   <div id="abtn"><button class="btn sm" id="bBack">◀ 回提示</button><button class="btn gold" id="bRe">↻ 再唱一次副歌</button><button class="btn" id="bBig">⤢ 影片放大</button><span class="sp"></span><button class="btn sm" id="bEar" title="起播點提早 2 秒 ( [ )">◀ 早 2 秒</button><span id="stv"></span><button class="btn sm" id="bLate" title="起播點延後 2 秒 ( ] )">晚 2 秒 ▶</button><button class="btn pri" id="bNx">下一首 ▶</button></div>
+   <button class="btn sm" id="small">✕ 縮小影片</button>
+  </div>
+ </section>
+ <section id="cred" class="view"><button class="btn sm" id="bCb">◀ 回首頁</button><h2 class="serif">圖片與影片出處</h2>
+  <p>影片皆為 YouTube 嵌入播放，著作權屬原權利人。圖片取自維基共享資源（Wikimedia Commons），依各自的授權條款使用，以下列出作者、授權與原始頁面。</p><div id="cl"></div></section>
+ <div id="zoom"><span class="x">點一下關閉</span><img id="zi" alt=""><div id="zt"></div><div id="zn"></div></div>
+</div>
+<script>
+const DATA={"songs": [{"t": "甜蜜蜜", "sg": "鄧麗君", "h": ["這首歌的曲調來自一首印尼民謠，原本是划船時唱的歌。", "作詞人莊奴拿到曲子，據說很快就把詞填好，1979 年由鄧麗君唱紅。後來香港還拍了一部同名電影，由張曼玉和黎明主演。"], "im": ["s01_a.jpg", "s01_b.jpg", "s01_c.jpg"], "o": ["千言萬語", "甜蜜蜜", "我只在乎你"], "a": 1, "talk": "想到「甜」，你會想起誰的笑容？", "yt": "5eF8oOWtsk4", "st": 52}, {"t": "月亮代表我的心", "sg": "鄧麗君", "h": ["這首歌 1973 年由陳芬蘭首唱，當時並沒有大紅。", "幾年後鄧麗君重新演唱，傳遍全世界的華人圈，成了最多人會唱的華語情歌之一，婚禮上也常聽到。"], "im": ["s02_a.jpg", "s02_b.jpg", "s02_c.jpg"], "o": ["但願人長久", "月亮代表我的心", "月滿西樓"], "a": 1, "talk": "年輕的時候，怎麼跟喜歡的人表達心意？", "yt": "IgvDMB5fR-8", "st": 60}, {"t": "望春風", "sg": "鳳飛飛", "h": ["1933 年發表的台語歌，李臨秋作詞、鄧雨賢作曲，由歌手純純首唱。", "歌裡寫一位十七、八歲的少女，聽見門外有聲音，以為是心上人來了，開門一看，才知道是被風騙了。"], "im": ["s03_a.jpg", "s03_b.jpg", "s03_c.jpg"], "o": ["四季紅", "望春風", "月夜愁"], "a": 1, "talk": "年輕時，有沒有偷偷喜歡過誰？", "yt": "UBirevB-fPg", "st": 19}, {"t": "雨夜花", "sg": "鄧麗君", "h": ["這首曲子原本是一首兒歌，叫〈春天〉，1934 年才重新填上台語歌詞。", "作詞人周添旺聽了一位酒家女的身世：她從鄉下來到台北，卻被愛人拋棄。他把她比喻成在風雨的夜裡凋落的花。"], "im": ["s04_a.jpg", "s04_b.jpg", "s04_c.jpg"], "o": ["河邊春夢", "補破網", "雨夜花"], "a": 2, "talk": "這首歌，你最早是聽誰唱的？", "yt": "xjC-ia-fFNc", "st": 18}, {"t": "高山青", "sg": "鄧麗君", "h": ["這首歌是 1949 年電影《阿里山風雲》的插曲，這部片常被說是第一部在台灣拍攝的國語劇情片。", "歌裡唱一座山、一條溪，還有山上美麗的姑娘和強壯的少年。很多人出國時，都拿它來代表台灣。"], "im": ["s05_a.jpg", "s05_b.jpg", "s05_c.jpg"], "o": ["站在高崗上", "我們都是一家人", "高山青"], "a": 2, "talk": "你去過阿里山嗎？是跟誰去的？", "yt": "L-KJWKLTgNo", "st": 22}, {"t": "綠島小夜曲", "sg": "紫薇", "h": ["1954 年在中廣音樂組誕生，周藍萍作曲、潘英傑作詞，由歌手紫薇首唱。", "很多人以為歌名裡的島，是台東外海的那座小島；但也有一種說法是，作者寫的其實是台灣本島。"], "im": ["s06_a.jpg", "s06_b.jpg", "s06_c.jpg"], "o": ["南海姑娘", "綠島小夜曲", "月光小夜曲"], "a": 1, "talk": "你有沒有搭船去過哪一座島？", "yt": "YPeRYxhUz_k", "st": 31}, {"t": "梅花", "sg": "鄧麗君", "h": ["這是劉家昌為 1976 年一部同名抗日電影寫的主題曲。", "歌裡唱的這種花是中華民國的國花，天氣越冷開得越多。那個年代，學校和軍中人人都會唱。"], "im": ["s07_a.jpg", "s07_b.jpg", "s07_c.jpg"], "o": ["中華民國頌", "國恩家慶", "梅花"], "a": 2, "talk": "以前在學校，唱過哪些愛國歌曲？", "yt": "AXlj9Py5mkU", "st": 16}, {"t": "龍的傳人", "sg": "李建復", "h": ["1978 年底，美國宣布和中華民國斷交。還是大學生的侯德健心情激動，寫下了這首歌。", "由李建復演唱，是校園民歌年代的代表作。歌裡提到兩條大河，還有古老東方的一條巨龍。"], "im": ["s08_a.jpg", "s08_b.jpg", "s08_c.jpg"], "o": ["龍的傳人", "中華民國頌", "歸"], "a": 0, "talk": "中美斷交那一年，你在做什麼？", "yt": "pvVqV7thPVM", "st": 69}, {"t": "橄欖樹", "sg": "齊豫", "h": ["作家三毛作詞、李泰祥作曲，1979 年由齊豫演唱，也是電影《歡顏》的主題曲。", "因為歌詞談到流浪和遠方，當年一度不能在電台和電視上播出。"], "im": ["s09_a.jpg", "s09_b.jpg", "s09_c.jpg"], "o": ["走在雨中", "夢田", "橄欖樹"], "a": 2, "talk": "年輕時，最想去哪個遠方？", "yt": "LZb8fJZFhlo", "st": 33}, {"t": "外婆的澎湖灣", "sg": "潘安邦", "h": ["歌手潘安邦從小在離島的眷村長大，常跟朋友說起小時候阿嬤牽著他在海邊散步的往事。", "創作歌手葉佳修聽了很感動，1979 年把這段祖孫情寫成歌，成了校園民歌的經典。"], "im": ["s10_a.jpg", "s10_b.jpg", "s10_c.jpg"], "o": ["外婆的澎湖灣", "鄉間的小路", "踏浪"], "a": 0, "talk": "小時候，是誰最常牽著你的手？", "yt": "amqn1CIeDOo", "st": 63}, {"t": "愛拚才會贏", "sg": "葉啟田", "h": ["1988 年發行的台語歌，陳百潭作詞作曲，由「寶島歌王」葉啟田演唱。", "那幾年台灣經濟起飛，這首歌鼓勵失意的人打起精神，紅遍大街小巷，選舉造勢的場合也常聽到。"], "im": ["s11_a.jpg", "s11_b.jpg", "s11_c.jpg"], "o": ["愛拚才會贏", "浪子的心情", "舊情綿綿"], "a": 0, "talk": "這輩子最拚的，是哪一段日子？", "yt": "bTPEofbCxB8", "st": 50}, {"t": "燒肉粽", "sg": "郭金發", "h": ["1949 年張邱東松寫的台語歌。戰後物價飛漲、工作難找，他看見許多人只能上街叫賣。", "歌裡的主角讀過書卻找不到工作，只好在夜裡沿街叫賣。後來由郭金發唱紅，那一聲叫賣成了他的招牌。"], "im": ["s12_a.jpg", "s12_b.jpg", "s12_c.jpg"], "o": ["收酒矸", "杯底毋通飼金魚", "燒肉粽"], "a": 2, "talk": "小時候，聽過哪些沿街叫賣的聲音？", "yt": "m45fUda0xP4", "st": 23}, {"t": "安平追想曲", "sg": "江蕙", "h": ["1951 年發表的台語歌，許石作曲、陳達儒作詞，背景在台南的一座老港口。", "歌裡說的是一位金髮少女：她的母親愛上荷蘭船醫，對方出海後再也沒有回來。她只能望著海，想念沒見過面的父親。"], "im": ["s13_a.jpg", "s13_b.jpg", "s13_c.jpg"], "o": ["安平追想曲", "港都夜雨", "淡水暮色"], "a": 0, "talk": "你去過台南嗎？最記得什麼？", "yt": "RQuFhlETbTY", "st": 16}, {"t": "望你早歸", "sg": "江蕙", "h": ["1946 年發表，楊三郎作曲、那卡諾作詞，是戰後最早流行起來的台語歌之一。", "當時許多台灣青年被徵調到南洋，還沒有回家。這首歌唱出家人日夜盼望的心情，一推出就打動了許多人。"], "im": ["s14_a.jpg", "s14_b.jpg", "s14_c.jpg"], "o": ["望你早歸", "孤戀花", "思慕的人"], "a": 0, "talk": "你有沒有等過一個人，等了很久？", "yt": "silCjEvHPec", "st": 20}, {"t": "小城故事", "sg": "鄧麗君", "h": ["1979 年一部同名電影的主題曲，導演李行，在苗栗三義拍攝，演的是木雕師傅一家人的故事。", "由鄧麗君演唱，湯尼作曲、莊奴作詞。歌裡唱一個人情味濃厚的小地方，邀請大家來作客。"], "im": ["s15_a.jpg", "s15_b.jpg", "s15_c.jpg"], "o": ["原鄉人", "路邊的野花不要採", "小城故事"], "a": 2, "talk": "你長大的地方，是什麼樣子？", "yt": "n-jHlCu0k2I", "st": 10}, {"t": "何日君再來", "sg": "鄧麗君", "h": ["1937 年上海電影《三星伴月》的插曲，最早由「金嗓子」周璇演唱。", "這首歌紅了幾十年，卻也在不同的年代、不同的地方被禁唱過。後來，鄧麗君的版本最為人熟悉。"], "im": ["s16_a.jpg", "s16_b.jpg", "s16_c.jpg"], "o": ["何日君再來", "夜上海", "天涯歌女"], "a": 0, "talk": "朋友聚會散場時，你們會唱什麼歌？", "yt": "7guSDkKIpX0", "st": 44}, {"t": "夜來香", "sg": "鄧麗君", "h": ["1944 年在上海發表，黎錦光作曲，最早由李香蘭演唱。", "歌名是一種晚上才散發香氣的花。據說作曲者是在夏天的夜裡，聞著花香、聽著鳥叫寫出來的。"], "im": ["s17_a.jpg", "s17_b.jpg", "s17_c.jpg"], "o": ["玫瑰玫瑰我愛你", "茉莉花", "夜來香"], "a": 2, "talk": "你家種過什麼會香的花？", "yt": "kSou6nrhZqM", "st": 57}, {"t": "明天會更好", "sg": "群星合唱", "h": ["1985 年，台灣六十位歌手一起錄音，仿效美國群星為非洲賑災合唱的做法。", "羅大佑作曲，為了迎接 1986 年的「國際和平年」而唱。余天、蔡琴、蘇芮、費玉清、齊豫都在其中。"], "im": ["s18_a.jpg", "s18_b.jpg", "s18_c.jpg"], "o": ["快樂天堂", "明天會更好", "手牽手"], "a": 1, "talk": "你對明天，有什麼期待？", "yt": "s6T4DXRKYHM", "st": 81}, {"t": "酒矸倘賣無", "sg": "蘇芮", "h": ["1983 年電影《搭錯車》的主題曲，由蘇芮演唱。", "電影裡，一位不能說話的退伍老兵靠收空瓶維生，把撿到的女嬰養大。歌名就是他沿街回收時的台語叫喊聲。"], "im": ["s19_a.jpg", "s19_b.jpg", "s19_c.jpg"], "o": ["酒矸倘賣無", "一樣的月光", "請跟我來"], "a": 0, "talk": "以前家裡的空瓶、舊報紙，都怎麼處理？", "yt": "2oZIEr1ghbE", "st": 76}, {"t": "魯冰花", "sg": "曾淑勤", "h": ["1989 年一部同名電影的主題曲，改編自作家鍾肇政的小說，講茶鄉一個愛畫畫的窮孩子。", "歌名是一種種在茶樹旁的花，謝了以後翻進土裡當肥料。歌裡的孩子看著天上的星星，想念媽媽。"], "im": ["s20_a.jpg", "s20_b.jpg", "s20_c.jpg"], "o": ["世上只有媽媽好", "魯冰花", "母親您真偉大"], "a": 1, "talk": "想起媽媽，你最先想到什麼？", "yt": "i6ZLtqoDE4k", "st": 51}], "cred": [{"n": 1, "f": "s01_a.jpg", "a": "Стефанија Видовски", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:%D0%A8%D1%83%D0%BC%D1%81%D0%BA%D0%B8_%D0%BC%D0%B5%D0%B4.jpg"}, {"n": 1, "f": "s01_b.jpg", "a": "Gila Brand (Gilabrand)", "l": "CC BY 2.5", "u": "https://commons.wikimedia.org/wiki/File:ColoredcandyC.jpg"}, {"n": 1, "f": "s01_c.jpg", "a": "Yosarian", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Nepali_Woman_Smiles.jpg"}, {"n": 2, "f": "s02_a.jpg", "a": "Luc Viatour", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Full_Moon_Luc_Viatour.jpg"}, {"n": 2, "f": "s02_b.jpg", "a": "Fibonacci", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Coraz%C3%B3n.svg"}, {"n": 2, "f": "s02_c.jpg", "a": "Upload:  Chordboard", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:Antique_Valentine_1909_01.jpg"}, {"n": 3, "f": "s03_a.jpg", "a": "Andreas Klehr", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Binocular_with_8x_magnification_and_42_mm_lens_diameter.jpg"}, {"n": 3, "f": "s03_b.jpg", "a": "松岡明芳", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:2020-04-07_Prunus_%C3%97_yedoensis_Tambasasayama,Hyogo(%E4%B8%B9%E6%B3%A2%E7%AF%A0%E5%B1%B1%E5%B8%82%E7%AF%A0%E5%B1%B1%E5%B7%9D%E3%81%AE%E3%82%BD%E3%83%A1%E3%82%A4%E3%83%A8%E3%82%B7%E3%83%8E)DSCF2986%E2%98%86%E5%BD%A1.jpg"}, {"n": 3, "f": "s03_c.jpg", "a": "Hans Hillewaert", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Windmills_D1-D4_(Thornton_Bank).jpg"}, {"n": 4, "f": "s04_a.jpg", "a": "W.carter", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:Les_Parapluies_de_Viborg.jpg"}, {"n": 4, "f": "s04_b.jpg", "a": "No machine-readable author provided. Miskatonic assumed (bas", "l": "CC BY 2.5", "u": "https://commons.wikimedia.org/wiki/File:Moonfromoakland04052006.jpg"}, {"n": 4, "f": "s04_c.jpg", "a": "Agnieszka Kwiecień, Nova", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Rosa_rugosa_R%C3%B3%C5%BCa_pomarszczona_2022-06-19_05.jpg"}, {"n": 5, "f": "s05_a.jpg", "a": "eugene_o", "l": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:20240918_-_Alishan_Forest_Railway_-_15_(54379442709).jpg"}, {"n": 5, "f": "s05_b.jpg", "a": "Wikimedia Commons", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Sea_of_clouds_around_La_Palma.jpg"}, {"n": 5, "f": "s05_c.jpg", "a": "鳥居龍蔵（1870-1953）", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:Tsou,_Alishan,_Taiwan_1900_(No.7416).jpg"}, {"n": 6, "f": "s06_a.jpg", "a": "Lord Koxinga", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:2010_07_15530_5509,_Chintsun_Taiwan.JPG"}, {"n": 6, "f": "s06_b.jpg", "a": "Franz Eugen Köhler, Köhler's Medizinal-Pflanzen", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:Cocos_nucifera_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-187.jpg"}, {"n": 6, "f": "s06_c.jpg", "a": "Karlheinz Hagen", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Eye-of-the-wind-2010.jpg"}, {"n": 7, "f": "s07_a.jpg", "a": "Dinkun Chen", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Pink_Prunus_mume_flowers.jpg"}, {"n": 7, "f": "s07_b.jpg", "a": "Benjamin Hollis from Seattle, WA, USA", "l": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:CathedralofLearningLawinWinter.jpg"}, {"n": 7, "f": "s07_c.jpg", "a": "Thomas Bresson", "l": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:ComputerHotline_-_Snow_crystals_(by).jpg"}, {"n": 8, "f": "s08_a.jpg", "a": "Caseman", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:Chinese_draak.jpg"}, {"n": 8, "f": "s08_b.jpg", "a": "Tan Wei Liang Byorn", "l": "CC BY 3.0", "u": "https://commons.wikimedia.org/wiki/File:Qutang_Gorge_on_Changjiang.jpg"}, {"n": 8, "f": "s08_c.jpg", "a": "Leruswing", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Hukou_Waterfall.jpg"}, {"n": 9, "f": "s09_a.jpg", "a": "Franz Eugen Köhler, Köhler's Medizinal-Pflanzen", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:Olea_europaea_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-229.jpg"}, {"n": 9, "f": "s09_b.jpg", "a": "José Antonio Gil Martínez from Vigo, Spain", "l": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:Ancha_es_Castilla.jpg"}, {"n": 9, "f": "s09_c.jpg", "a": "Shizhao", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Grasslands-menggu.jpg"}, {"n": 10, "f": "s10_a.jpg", "a": "Wendy Berry", "l": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:Grandparents_Wendy_Berry.jpg"}, {"n": 10, "f": "s10_b.jpg", "a": "Zeze0729", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Double-Heart_of_Stacked_Stones_20150721.jpg"}, {"n": 10, "f": "s10_c.jpg", "a": "Pereskia_aculeata4.jpg: Kauderwelsch\nderivative work: Peter ", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Pereskia_aculeata4_cropped.jpg"}, {"n": 11, "f": "s11_a.jpg", "a": "TSGT Robert Whitehead, U.S. Air Force", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:Olanda_Anderson_(Red)_tries_to_land_a_punch_against_Rudolf_Kraj,_2000.jpg"}, {"n": 11, "f": "s11_b.jpg", "a": "After Katsushika Hokusai", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:The_Great_Wave_off_Kanagawa.jpg"}, {"n": 11, "f": "s11_c.jpg", "a": "Wikimedia Commons", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Powergen_Cup.jpg"}, {"n": 12, "f": "s12_a.jpg", "a": "Dllu", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Two_Zongzi_styles.jpg"}, {"n": 12, "f": "s12_b.jpg", "a": "D-Kuru", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Bamboo_steamer-side_stacked-fs_PNr%C2%B00729.jpg"}, {"n": 12, "f": "s12_c.jpg", "a": "The original uploader was Richy at Chinese Wikipedia.", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:TWShiLinNightMarketRichy2.jpg"}, {"n": 13, "f": "s13_a.jpg", "a": "Lin Wen Hung", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:%E8%87%BA%E5%8D%97%E5%B8%82%E5%AE%89%E5%B9%B3%E5%8D%80%E5%AE%89%E5%B9%B3%E5%8F%A4%E5%A0%A1%E8%88%87%E8%87%BA%E7%81%A3%E5%9F%8E%E6%AE%98%E8%B9%9F.jpg"}, {"n": 13, "f": "s13_b.jpg", "a": "Hendrick Cornelisz Vroom", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:Mauritius_-_Detail_uit_Het_uitzeilen_van_een_aantal_Oost-Indi%C3%ABvaarders_van_Hendrick_Cornelisz_Vroom_(1600).jpg"}, {"n": 13, "f": "s13_c.jpg", "a": "Toglenn", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Natural_Blond_Woman_2019_by_Glenn_Francis.jpg"}, {"n": 14, "f": "s14_a.jpg", "a": "Bergmann from jawp", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Busan-port-from-Busan-tower-2.jpg"}, {"n": 14, "f": "s14_b.jpg", "a": "Anneke Wolf", "l": "CC BY-SA 2.5", "u": "https://commons.wikimedia.org/wiki/File:Einbrief.jpg"}, {"n": 14, "f": "s14_c.jpg", "a": "Piotr Kuczynski", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Anser_anser_1_(Piotr_Kuczynski).jpg"}, {"n": 15, "f": "s15_a.jpg", "a": "SElefant", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:TRA_Shengsing_Station_Frontal.jpg"}, {"n": 15, "f": "s15_b.jpg", "a": "E2568", "l": "CC0", "u": "https://commons.wikimedia.org/wiki/File:%E7%B4%AB%E6%AA%80%E9%9B%95%E9%BE%99%E6%B3%89%E5%AF%BA%E7%89%8C%E5%9D%8A.jpg"}, {"n": 15, "f": "s15_c.jpg", "a": "Dietmar Rabich", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Aufgeschlagenes_Buch_--_2020_--_4195-201.jpg"}, {"n": 16, "f": "s16_a.jpg", "a": "Original: Unknown, image taken by Alexei Kouprianov", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:Sixday.jpg"}, {"n": 16, "f": "s16_b.jpg", "a": "Peder Severin Krøyer", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:%27Hip,_Hip,_Hurrah!_Artist_Festival_at_Skagen%27,_by_Peder_Severin_Kr%C3%B8yer_(1888)_Demisted_with_DXO_PhotoLab_Clearview;_cropped_away_black_border_edge.jpg"}, {"n": 16, "f": "s16_c.jpg", "a": "Steve Evans from Citizen of the World", "l": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:China_Wine_(2488818370).jpg"}, {"n": 17, "f": "s17_a.jpg", "a": "SKsiddhartthan", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Tuberose_flower.jpg"}, {"n": 17, "f": "s17_b.jpg", "a": "Carlos Delgado", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Luscinia_megarhynchos_-_01.jpg"}, {"n": 17, "f": "s17_c.jpg", "a": "Taiwankengo", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:%E7%99%BD%E6%B2%99%E5%B2%AC%E7%87%88%E5%A1%94FUJI0462b.jpg"}, {"n": 18, "f": "s18_a.jpg", "a": "马来西亚古晋人", "l": "CC BY 4.0", "u": "https://commons.wikimedia.org/wiki/File:First_sunrise_of_2024.jpg"}, {"n": 18, "f": "s18_b.jpg", "a": "S006221", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Cuchorus070407.jpg"}, {"n": 18, "f": "s18_c.jpg", "a": "JMA/NOAA", "l": "CC BY 4.0", "u": "https://commons.wikimedia.org/wiki/File:Earth_in_True_Color_from_Himawari_9.png"}, {"n": 19, "f": "s19_a.jpg", "a": "Aurélien Mole", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Bouteille.jpg"}, {"n": 19, "f": "s19_b.jpg", "a": "Carla Antonini", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:19Jun07_Jiaoda.JPG"}, {"n": 19, "f": "s19_c.jpg", "a": "Users Cbuckley, Jpowell on en.wikipedia", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File:Recycle001.svg"}, {"n": 20, "f": "s20_a.jpg", "a": "Carsten Niehaus (Lumbar)", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Lupinus_micranthus.JPG"}, {"n": 20, "f": "s20_b.jpg", "a": "Difference engine", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Longjing_tea_steeping_in_gaiwan.jpg"}, {"n": 20, "f": "s20_c.jpg", "a": "ESO/Y. Beletsky", "l": "CC BY 4.0", "u": "https://commons.wikimedia.org/wiki/File:ESO-VLT-Laser-phot-33a-07.jpg"}]};const S=DATA.songs,CLIP=45,K="songstory.";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const stage=$("#stage");let SC=1;
+function fit(){SC=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform=`scale(${SC}) translate(-50%,-50%)`}
+addEventListener("resize",fit);fit();
+let done=new Set(JSON.parse(localStorage.getItem(K+"done")||"[]")),cur=+(localStorage.getItem(K+"cur")||0),step=1,pick=-1;
+function save(){localStorage.setItem(K+"done",JSON.stringify([...done]));localStorage.setItem(K+"cur",cur)}
+function show(v){$$(".view").forEach(x=>x.classList.toggle("on",x.id===v))}
+function fitText(el,max,min){let f=max;el.style.fontSize=f+"px";const box=el.parentElement.classList.contains("hint")?el:el;
+ while(f>min&&(el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1)){f-=2;el.style.fontSize=f+"px"}}
+// ---- 首頁 ----
+function home(){kill();stage.classList.remove("big");show("home");const g=$("#grid");g.innerHTML="";
+ S.forEach((a,i)=>{const b=document.createElement("button");b.className="tile"+(done.has(i)?" done":"");b.innerHTML=(i+1)+(done.has(i)?`<small>${a.t}</small>`:"");b.onclick=()=>open(i);g.appendChild(b)});
+ $("#bGo").textContent=done.size&&done.size<S.length?"▶ 接著猜第 "+(nextUndone()+1)+" 首":"▶ 開始猜歌"}
+function nextUndone(){for(let i=0;i<S.length;i++)if(!done.has(i))return i;return 0}
+$("#bGo").onclick=()=>open(nextUndone());
+$("#bReset").onclick=()=>{done.clear();cur=0;save();home()};
+$("#bHome").onclick=home;$("#bCred").onclick=()=>{show("cred");$("#cl").innerHTML=DATA.cred.map(c=>`<div>第 ${c.n} 首｜<a href="${c.u}" target="_blank" rel="noopener">${c.a}</a>｜${c.l}</div>`).join("")};$("#bCb").onclick=home;
+// ---- 題目 ----
+function open(i){cur=i;step=1;pick=-1;save();kill();show("play");render();prep(S[cur])}
+function render(){const a=S[cur];$("#play").classList.toggle("rev",step===5);stage.classList.remove("big");
+ $("#no").innerHTML=`第 <span>${cur+1}</span> 首 <small style="font-size:28px;color:var(--ink2)">／共 ${S.length} 首</small>`;
+ $$(".chip").forEach((c,i)=>{c.classList.toggle("on",i+1<step);c.classList.toggle("now",i+1===step)});
+ [1,2].forEach(n=>{const h=$("#h"+n),on=step>=n;h.classList.toggle("wait",!on);const t=h.querySelector(".tx");t.textContent=on?a.h[n-1]:"？";if(on)fitText(t,76,30);else t.style.fontSize=""});
+ const p=$("#pics");p.classList.toggle("wait",step<3);p.innerHTML=step<3?"":a.im.map((f,i)=>`<div class="pic" data-i="${i}"><img src="img/${f}" alt="圖片提示 ${i+1}"><i>${i+1}</i></div>`).join("");
+ $$(".pic").forEach(d=>d.onclick=()=>zoomImg(+d.dataset.i));
+ const o=$("#opts"),tip=$("#tip");
+ if(step>=4){tip.style.display="none";o.style.display="flex";o.innerHTML=a.o.map((x,i)=>`<button class="opt${pick===i?" sel":""}" data-i="${i}"><b>${i+1}</b><span>${x}</span></button>`).join("");
+  $$(".opt").forEach(b=>{b.onclick=()=>{pick=+b.dataset.i;render()};const s=b.querySelector("span");let f=36;while(f>22&&s.scrollWidth>s.clientWidth){f-=2;b.style.fontSize=f+"px"}})}
+ else{o.style.display="none";tip.style.display="block";tip.textContent=["","猜得出來嗎？還有一則故事","想到了嗎？接著看圖片找線索","圖片裡藏著歌名或歌裡的畫面"][step]}
+ $("#bPrev").style.visibility=step>1?"visible":"hidden";
+ $("#bNext").textContent=["","第二則故事 ▶","看圖片提示 ▶","給三個選項 ▶","公布答案 ▶"][step]||"";
+ if(step===5){$("#song").textContent=a.t;fitText($("#song"),120,48);$("#ver").textContent="播放版本："+a.sg;
+  $("#res").textContent=pick<0?"":pick===a.a?"答對了！就是第 "+(a.a+1)+" 個":"答案是第 "+(a.a+1)+" 個";
+  $("#talk div").textContent=a.talk;fitText($("#talk div"),40,24);$("#bNx").textContent=cur===S.length-1?"回目錄 ▶":"下一首 ▶";$("#msg").style.display="none";stv()}}
+function go(d){if(!$("#play").classList.contains("on"))return;
+ if(d>0){if(step<4){step++;render()}else if(step===4){step=5;done.add(cur);save();render();playClip()}else next()}
+ else{if(step===5){try{yp&&yp.pauseVideo()}catch(e){}clearInterval(tm);step=4;render()}else if(step>1){step--;render()}}}
+function next(){if(cur===S.length-1)home();else open(cur+1)}
+$("#bNext").onclick=()=>go(1);$("#bPrev").onclick=$("#bBack").onclick=()=>go(-1);$("#bNx").onclick=next;
+// ---- 影片 ----
+let off=JSON.parse(localStorage.getItem(K+'off')||'{}');const ST=i=>Math.max(0,S[i].st+(off[S[i].yt]||0));
+function stv(){const m=ST(cur);$('#stv').textContent='起播 '+Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}
+function shift(d){if(step!==5)return;const a=S[cur];off[a.yt]=(off[a.yt]||0)+d;if(ST(cur)===0)off[a.yt]=-a.st;localStorage.setItem(K+'off',JSON.stringify(off));stv();playClip()}
+let ytReady=null,yp=null,ypId="",ypOK=0,pend=null,tm=0,sk=0,wd=0;
+function api(){return ytReady||(ytReady=new Promise((res,rej)=>{window.onYouTubeIframeAPIReady=()=>res();const t=document.createElement("script");t.src="https://www.youtube.com/iframe_api";t.onerror=()=>{ytReady=null;rej()};document.head.appendChild(t)}))}
+setTimeout(()=>api().catch(()=>{}),300);
+function kill(){clearInterval(tm);clearTimeout(wd);pend=null;if(yp){try{yp.destroy()}catch(e){}}yp=null;ypOK=0;ypId="";$("#vid").innerHTML=""}
+function note(t){$("#msg").style.display="block";$("#msg").textContent=t}
+function prep(a){if(yp&&ypId===a.yt)return;kill();ypId=a.yt;api().then(()=>{if(ypId!==a.yt||yp)return;$("#vid").innerHTML="<div></div>";
+ yp=new YT.Player($("#vid").firstChild,{videoId:a.yt,width:"100%",height:"100%",playerVars:{start:ST(cur),controls:1,rel:0,playsinline:1},events:{
+  onReady:()=>{ypOK=1;if(pend){const g=pend;pend=null;g()}},
+  onError:()=>note("這支影片放不出來，請按「下一首」")}})}).catch(()=>{ypId="";note("連不上 YouTube，請檢查網路")})}
+function playClip(){const a=S[cur];
+ const run=()=>{try{yp.unMute();yp.setVolume(100)}catch(e){}sk=Date.now();const t0=ST(cur);yp.seekTo(t0,true);yp.playVideo();clearInterval(tm);clearTimeout(wd);
+  wd=setTimeout(()=>{if(!yp||!yp.getPlayerState||step!==5)return;const ps=yp.getPlayerState();if(ps!==1&&ps!==3)note("▶ 沒有自動播放？請點一下影片中間的播放鈕")},3000);
+  tm=setInterval(()=>{if(!yp||!yp.getCurrentTime||Date.now()-sk<2000)return;if(yp.getCurrentTime()>=t0+CLIP){yp.pauseVideo();clearInterval(tm)}},250)};
+ if(yp&&ypOK)run();else{pend=run;prep(a)}}
+$("#bRe").onclick=()=>{if(step===5){$("#msg").style.display="none";playClip()}};
+$("#bEar").onclick=()=>shift(-2);$("#bLate").onclick=()=>shift(2);$("#bBig").onclick=()=>stage.classList.add("big");$("#small").onclick=()=>stage.classList.remove("big");
+// ---- 放大 ----
+let zi=-1;
+function zoomImg(i){const a=S[cur];zi=i;$("#zi").src="img/"+a.im[i];$("#zi").style.display="block";$("#zt").style.display="none";$("#zn").textContent=`圖片 ${i+1} ／ ${a.im.length}　← → 換下一張`;$("#zoom").classList.add("on")}
+function zoomTxt(t){zi=-1;$("#zi").style.display="none";const z=$("#zt");z.style.display="flex";z.textContent=t;$("#zn").textContent="";$("#zoom").classList.add("on");fitText(z,110,40)}
+function zoomOff(){$("#zoom").classList.remove("on")}
+$("#zoom").onclick=zoomOff;
+$("#h1").onclick=()=>step>=1&&zoomTxt(S[cur].h[0]);$("#h2").onclick=()=>step>=2&&zoomTxt(S[cur].h[1]);$("#talk").onclick=()=>zoomTxt(S[cur].talk);
+addEventListener("keydown",e=>{const z=$("#zoom").classList.contains("on");
+ if(z){if(zi>=0&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){const n=S[cur].im.length;zoomImg((zi+(e.key==="ArrowRight"?1:n-1))%n)}else zoomOff();e.preventDefault();return}
+ if(!$("#play").classList.contains("on")){if($("#home").classList.contains("on")&&(e.key===" "||e.key==="Enter")){e.preventDefault();open(nextUndone())}return}
+ if(e.key===" "||e.key==="ArrowRight"||e.key==="Enter"){e.preventDefault();go(1)}
+ else if(e.key==="ArrowLeft"){e.preventDefault();go(-1)}
+ else if(e.key==="Escape"){if(stage.classList.contains("big"))stage.classList.remove("big");else home()}
+ else if(step===4&&"123".includes(e.key)){pick=+e.key-1;render()}
+ else if(step===5&&(e.key==="r"||e.key==="R"))playClip()
+ else if(step===5&&e.key==="[")shift(-2)
+ else if(step===5&&e.key==="]")shift(2)
+ else if(step===5&&(e.key==="f"||e.key==="F"))stage.classList.toggle("big")});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if($("#play").classList.contains("on"))render()});
+home();
+</script></body></html>
